@@ -3982,6 +3982,7 @@ body.auth-ok #btn-exemplo,body.auth-ok #btn-limpar,body.auth-ok #banner,body.aut
     <label>Data de nascimento (opcional)<input id="novo-dn" type="date"></label>
     <label>CPF (opcional)<input id="novo-cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" data-mask="cpf"></label>
     <label>Número de telefone / WhatsApp<input id="novo-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="(73) 99999-9999"></label>
+    <label class="sa" style="font-size:13.5px;gap:8px"><input type="checkbox" id="novo-qp-abrir" checked><span>Enviar o Questionário do paciente por WhatsApp logo em seguida</span></label>
     <div class="adm-msg" id="dlg-novo-msg" role="alert"></div>
     <div class="dlg-acts"><button class="btn" type="button" id="dlg-novo-cancelar">Cancelar</button><button class="btn primary" type="submit" id="dlg-novo-ok">Criar e abrir</button></div>
   </form>
@@ -5134,6 +5135,7 @@ $('btn-novo').addEventListener('click', function(){
   ok.forEach(function(i){ var o = document.createElement('option'); o.value = i.id; o.textContent = i.nome + (i.cidade ? ' – ' + i.cidade : ''); s.appendChild(o); });
   if ($('f-inst').value && ok.some(function(i){ return i.id === $('f-inst').value; })) s.value = $('f-inst').value;
   $('novo-nome').value = ''; $('novo-dn').value = ''; $('novo-cpf').value = ''; $('novo-tel').value = ''; msg($('dlg-novo-msg'), '');
+  $('novo-qp-abrir').checked = true;
   $('dlg-novo').hidden = false;
   setTimeout(function(){ (s.value ? $('novo-nome') : s).focus(); }, 30);
 });
@@ -5145,12 +5147,14 @@ $('dlg-novo-form').addEventListener('submit', async function(e){
   if (nome.length < 3) return msg(m, 'Informe o nome completo do paciente.', 'err');
   if (tel.replace(/\D/g, '').length < 10) return msg(m, 'Informe o número de telefone/WhatsApp com DDD.', 'err');
   if (cpf && !cpfValido(cpf)) return msg(m, 'CPF inválido. Confira os números ou deixe em branco.', 'err');
+  var abrirQp = $('novo-qp-abrir').checked;
   $('dlg-novo-ok').disabled = true; msg(m, 'Criando…');
   try {
     var r = await sb.from('avaliacoes').insert({ instituicao_id: inst, paciente_nome: nome, paciente_nascimento: dn || null, paciente_cpf: cpf || null, paciente_telefone: tel, criado_por: EU.id }).select('id').single();
     if (r.error || !r.data) throw new Error('Não foi possível criar o prontuário' + (r.error ? ': ' + r.error.message : '.'));
     $('dlg-novo').hidden = true;
     await abrirProntuario(r.data.id, true);
+    if (abrirQp) $('btn-whats').click();
   } catch (err){ msg(m, /fetch|network|Failed/i.test(err.message) ? SEM_REDE : err.message, 'err'); }
   finally { $('dlg-novo-ok').disabled = false; }
 });
