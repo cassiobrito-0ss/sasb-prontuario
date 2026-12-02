@@ -4944,18 +4944,26 @@ $('btn-whats').addEventListener('click', async function(){
 $('qp-fechar').addEventListener('click', function(){ $('dlg-qp').hidden = true; });
 $('qp-form').addEventListener('submit', async function(e){
   e.preventDefault();
-  var m = $('qp-msg'), dig = qpDigitos($('qp-tel').value);
-  if (dig && dig.length < 12) return msg(m, 'Confira o número: informe o DDD e o número do celular.', 'err');
-  var win = null; try { win = window.open('', '_blank'); } catch (x){}
-  $('qp-enviar').disabled = true; msg(m, 'Gerando o link…');
+  var m = $('qp-msg'); if (!m) return;
+  var win = null;
   try {
-    var x = await qpGerar();
-    var wa = 'https://wa.me/' + (dig || '') + '?text=' + encodeURIComponent(x.texto);
-    if (win && !win.closed){ try { win.opener = null; win.location.href = wa; } catch (y){ win = null; } }
-    msg(m, win ? 'WhatsApp aberto em outra aba. Confira a mensagem e toque em enviar.' : 'Link gerado. Clique em "Abrir o WhatsApp com a mensagem".');
-    qpMostrarLink(x, wa);
-  } catch (err){ if (win) try { win.close(); } catch (y){} msg(m, /fetch|network|Failed/i.test(err.message) ? SEM_REDE : err.message, 'err'); }
-  finally { $('qp-enviar').disabled = false; }
+    var dig = qpDigitos($('qp-tel') ? $('qp-tel').value : '');
+    if (dig && dig.length < 12) return msg(m, 'Confira o número: informe o DDD e o número do celular.', 'err');
+    try { win = window.open('', '_blank'); } catch (x){}
+    $('qp-enviar').disabled = true; msg(m, 'Gerando o link…');
+    try {
+      var x = await qpGerar();
+      if (!x) throw new Error('Não foi possível identificar o prontuário atual. Feche esta janela, abra o prontuário e tente novamente.');
+      var wa = 'https://wa.me/' + (dig || '') + '?text=' + encodeURIComponent(x.texto);
+      if (win && !win.closed){ try { win.opener = null; win.location.href = wa; } catch (y){ win = null; } }
+      msg(m, win ? 'WhatsApp aberto em outra aba. Confira a mensagem e toque em enviar.' : 'Link gerado. Clique em "Abrir o WhatsApp com a mensagem".');
+      qpMostrarLink(x, wa);
+    } catch (err){ if (win) try { win.close(); } catch (y){} msg(m, /fetch|network|Failed/i.test(err.message) ? SEM_REDE : err.message, 'err'); }
+    finally { $('qp-enviar').disabled = false; }
+  } catch (outer){
+    console.error('qp-form submit', outer);
+    msg(m, 'Erro inesperado ao enviar: ' + (outer && outer.message ? outer.message : outer), 'err');
+  }
 });
 $('qp-copiar').addEventListener('click', async function(){
   var m = $('qp-msg'); this.disabled = true; msg(m, 'Gerando o link…');
@@ -5062,18 +5070,26 @@ $('btn-tcle-whats').addEventListener('click', async function(){
 $('tcle-whats-fechar').addEventListener('click', function(){ $('dlg-tcle').hidden = true; });
 $('tcle-whats-form').addEventListener('submit', async function(e){
   e.preventDefault();
-  var m = $('tcle-whats-msg'), dig = qpDigitos($('tcle-whats-tel').value);
-  if (dig && dig.length < 12) return msg(m, 'Confira o número: informe o DDD e o número do celular.', 'err');
-  var win = null; try { win = window.open('', '_blank'); } catch (x){}
-  $('tcle-whats-enviar').disabled = true; msg(m, 'Gerando o link…');
+  var m = $('tcle-whats-msg'); if (!m) return;
+  var win = null;
   try {
-    var x = await tcGerar();
-    var wa = 'https://wa.me/' + (dig || '') + '?text=' + encodeURIComponent(x.texto);
-    if (win && !win.closed){ try { win.opener = null; win.location.href = wa; } catch (y){ win = null; } }
-    msg(m, win ? 'WhatsApp aberto em outra aba. Confira a mensagem e toque em enviar.' : 'Link gerado. Clique em "Abrir o WhatsApp com a mensagem".');
-    tcMostrarLink(x, wa);
-  } catch (err){ if (win) try { win.close(); } catch (y){} msg(m, /fetch|network|Failed/i.test(err.message) ? SEM_REDE : err.message, 'err'); }
-  finally { $('tcle-whats-enviar').disabled = false; }
+    var dig = qpDigitos($('tcle-whats-tel') ? $('tcle-whats-tel').value : '');
+    if (dig && dig.length < 12) return msg(m, 'Confira o número: informe o DDD e o número do celular.', 'err');
+    try { win = window.open('', '_blank'); } catch (x){}
+    $('tcle-whats-enviar').disabled = true; msg(m, 'Gerando o link…');
+    try {
+      var x = await tcGerar();
+      if (!x) throw new Error('Não foi possível identificar o prontuário atual. Feche esta janela, abra o prontuário e tente novamente.');
+      var wa = 'https://wa.me/' + (dig || '') + '?text=' + encodeURIComponent(x.texto);
+      if (win && !win.closed){ try { win.opener = null; win.location.href = wa; } catch (y){ win = null; } }
+      msg(m, win ? 'WhatsApp aberto em outra aba. Confira a mensagem e toque em enviar.' : 'Link gerado. Clique em "Abrir o WhatsApp com a mensagem".');
+      tcMostrarLink(x, wa);
+    } catch (err){ if (win) try { win.close(); } catch (y){} msg(m, /fetch|network|Failed/i.test(err.message) ? SEM_REDE : err.message, 'err'); }
+    finally { $('tcle-whats-enviar').disabled = false; }
+  } catch (outer){
+    console.error('tcle-whats-form submit', outer);
+    msg(m, 'Erro inesperado ao enviar: ' + (outer && outer.message ? outer.message : outer), 'err');
+  }
 });
 $('tcle-whats-copiar').addEventListener('click', async function(){
   var m = $('tcle-whats-msg'); this.disabled = true; msg(m, 'Gerando o link…');
