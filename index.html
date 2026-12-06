@@ -4831,6 +4831,9 @@ window.ACESSO.abrirOutro = async function(id){
 var QP = null;
 function qpUrl(tok){ return CFG.questionarioUrl + '#t=' + tok; }
 function qpDigitos(t){ var d = String(t || '').replace(/\D/g, ''); if (d.length === 10 || d.length === 11) d = '55' + d; return d; }
+function avisoLgpdWaCurto(){
+  return '*Ciência e anuência:* ao responder e enviar este formulário, você manifesta ciência e concordância quanto ao tratamento de seus dados pessoais — inclusive dados de saúde — por nós e por sistema de inteligência artificial sob supervisão médica, nos termos da LGPD (Lei nº 13.709/2018). Detalhes completos ao final desta mensagem.';
+}
 function avisoLgpdWa(){
   return '*Ciência e anuência quanto ao tratamento de dados pessoais e ao uso de inteligência artificial.* O preenchimento e o envio das respostas e/ou documentos deste formulário consubstanciam ciência inequívoca e anuência expressa do titular quanto ao tratamento de seus dados pessoais e, quando for o caso, de dados pessoais sensíveis atinentes à saúde, pela SASB – Serviço de Anestesiologia Sul Bahia Ltda., na qualidade de controladora, nos termos dos arts. 7º e 11 da Lei nº 13.709/2018 (LGPD). Fica certo que o tratamento poderá compreender, exclusivamente para as finalidades de preparação, avaliação e execução do ato anestésico: (i) processamento por sistema de inteligência artificial, sob supervisão e validação de profissional médico habilitado, sem efeito decisório autônomo; (ii) armazenamento e operação em infraestrutura tecnológica própria e por operadores contratados, inclusive provedor de hospedagem em nuvem e de mensageria instantânea; e (iii) eventual comunicação a terceiros estritamente vinculados ao atendimento (instituição hospitalar, convênio ou equipe multiprofissional), todos sob dever de sigilo. O titular poderá, a qualquer tempo, exercer os direitos do art. 18 da LGPD, inclusive revogar esta anuência, mediante contato com o Encarregado de Dados, ressalvada a manutenção dos dados já incorporados ao prontuário por obrigação legal de guarda (Lei nº 13.787/2018; Resolução CFM nº 1.821/2007).';
 }
@@ -4838,7 +4841,8 @@ function qpModelo(){
   var nome = (campo('nome') || (ATUAL && ATUAL.paciente_nome) || '').split(' ')[0];
   var dc = campo('data_cir') || (ATUAL && ATUAL.data_cirurgia) || '', inst = ATUAL ? nomeInst(ATUAL.instituicao_id) : '';
   return 'Olá' + (nome ? ', ' + nome : '') + '! Aqui é a equipe de anestesia da ' + ((EMPRESA.nome || 'SASB').split(/\s[–-]\s/)[0]) + '.\n\n' +
-    'Antes da sua cirurgia' + (inst && inst !== '—' ? ' no ' + inst : '') + (dc ? ' (' + dataBR(dc) + ')' : '') + ', pedimos que responda o questionário pré-anestésico pelo link abaixo. Leva de 10 a 15 minutos e as respostas vão direto para o anestesista.\n\n{link}\n\n' +
+    'Antes da sua cirurgia' + (inst && inst !== '—' ? ' no ' + inst : '') + (dc ? ' (' + dataBR(dc) + ')' : '') + ', pedimos que responda o questionário pré-anestésico pelo link abaixo. Leva de 10 a 15 minutos e as respostas vão direto para o anestesista.\n\n' +
+    avisoLgpdWaCurto() + '\n\n{link}\n\n' +
     'O link é pessoal e vale até {validade}. Se tiver dúvidas, responda esta mensagem.\n\n' + avisoLgpdWa();
 }
 async function qpCarregar(){
@@ -4985,7 +4989,8 @@ function tcModelo(){
   var nome = (campo('nome') || (ATUAL && ATUAL.paciente_nome) || '').split(' ')[0];
   var dc = campo('data_cir') || (ATUAL && ATUAL.data_cirurgia) || '', inst = ATUAL ? nomeInst(ATUAL.instituicao_id) : '';
   return 'Olá' + (nome ? ', ' + nome : '') + '! Aqui é a equipe de anestesia da ' + ((EMPRESA.nome || 'SASB').split(/\s[–-]\s/)[0]) + '.\n\n' +
-    'Antes da sua cirurgia' + (inst && inst !== '—' ? ' no ' + inst : '') + (dc ? ' (' + dataBR(dc) + ')' : '') + ', pedimos que leia com calma, pelo link abaixo, o Termo de Consentimento (TCLE) e marque o que já entendeu. A assinatura (sua e do anestesiologista) será feita presencialmente, na consulta.\n\n{link}\n\n' +
+    'Antes da sua cirurgia' + (inst && inst !== '—' ? ' no ' + inst : '') + (dc ? ' (' + dataBR(dc) + ')' : '') + ', pedimos que leia com calma, pelo link abaixo, o Termo de Consentimento (TCLE) e marque o que já entendeu. A assinatura (sua e do anestesiologista) será feita presencialmente, na consulta.\n\n' +
+    avisoLgpdWaCurto() + '\n\n{link}\n\n' +
     'O link é pessoal e vale até {validade}. Se tiver dúvidas, responda esta mensagem ou escreva no próprio formulário.\n\n' + avisoLgpdWa();
 }
 async function tcCarregar(){
