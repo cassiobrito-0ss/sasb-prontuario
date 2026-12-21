@@ -4870,6 +4870,7 @@ function qpRender(){
   var s = qpStatusTexto(QP), st = $('qp-status');
   st.textContent = s[0]; st.className = 'qp-status ' + s[1];
   var box = $('qp-resp'); box.innerHTML = ''; box.hidden = !(QP && QP.respondido_em);
+  if (!box.hidden && !podeVerRespostas()){ avisoSoMedico(box, 'O paciente já respondeu. A leitura e a importação das respostas são feitas pelo médico.'); return; }
   if (!box.hidden){
     var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn primary'; b1.textContent = QP.importado_em ? 'Importar de novo' : 'Importar as respostas para o prontuário';
     b1.addEventListener('click', qpImportar);
@@ -4880,10 +4881,15 @@ function qpRender(){
     var out = document.createElement('div'); out.id = 'qp-out'; box.appendChild(out);
   }
 }
+/* Respostas do paciente (questionário e TCLE): só médico e administrador leem e importam.
+   A leitura passa por uma função do banco, que confere a função do usuário e registra na auditoria. */
+function podeVerRespostas(){ return !!EU && (EU.papel === 'medico' || EU.papel === 'admin'); }
+function avisoSoMedico(box, texto){ var p = document.createElement('p'); p.className = 'note'; p.textContent = texto; box.appendChild(p); }
 async function qpRespostas(){
-  var r = await sb.from('convites_paciente').select('respostas').eq('id', QP.id).maybeSingle();
-  if (r.error || !r.data || !r.data.respostas || !r.data.respostas.pacote) throw new Error('Não foi possível ler as respostas do paciente.');
-  return r.data.respostas.pacote;
+  var r = await sb.rpc('convite_respostas', { p_convite: QP.id });
+  if (r.error) throw new Error(/42501|Somente/.test((r.error.code || '') + r.error.message) ? 'Somente médicos e o administrador podem ver as respostas do paciente.' : 'Não foi possível ler as respostas do paciente.');
+  if (!r.data || !r.data.pacote) throw new Error('Não foi possível ler as respostas do paciente.');
+  return r.data.pacote;
 }
 async function qpVerRespostas(){
   var out = $('qp-out'); out.innerHTML = 'Carregando…';
@@ -5010,14 +5016,16 @@ async function tcCarregar(){
    (pula o índice 4, '@AUTORIZO', que não entra na leitura remota — a autorização de transfusão é presencial) */
 var TCLE_DECL_MAP = [0, 1, 2, 3, 5, 6];
 async function tcRespostas(){
-  var r = await sb.from('convites_tcle').select('respostas').eq('id', TC.id).maybeSingle();
-  if (r.error || !r.data || !r.data.respostas || !r.data.respostas.estado) throw new Error('Não foi possível ler as marcações do paciente.');
-  return r.data.respostas.estado;
+  var r = await sb.rpc('tcle_convite_respostas', { p_convite: TC.id });
+  if (r.error) throw new Error(/42501|Somente/.test((r.error.code || '') + r.error.message) ? 'Somente médicos e o administrador podem ver as marcações do paciente.' : 'Não foi possível ler as marcações do paciente.');
+  if (!r.data || !r.data.estado) throw new Error('Não foi possível ler as marcações do paciente.');
+  return r.data.estado;
 }
 function tcRender(){
   var s = qpStatusTexto(TC), st = $('tcle-whats-status');
   st.textContent = s[0]; st.className = 'qp-status ' + s[1];
   var box = $('tcle-whats-resp'); box.innerHTML = ''; box.hidden = !(TC && TC.respondido_em);
+  if (!box.hidden && !podeVerRespostas()){ avisoSoMedico(box, 'O paciente já leu o termo. A importação das marcações é feita pelo médico.'); return; }
   if (!box.hidden){
     var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn primary'; b1.textContent = TC.importado_em ? 'Importar de novo' : 'Importar as marcações para o termo';
     b1.addEventListener('click', tcImportar);
