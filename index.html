@@ -245,7 +245,7 @@ body.imp-aberto{overflow:hidden}
 .pc{padding:.4mm 1.4mm;border-right:.3mm solid #D3DDD9;border-bottom:.3mm solid #D3DDD9;display:flex;flex-direction:column;min-width:0}
 .pc span{font-size:.82em;color:#5A6B65;text-transform:uppercase;letter-spacing:.03em}
 .pc b{font-size:1.1em;line-height:1.15;overflow-wrap:anywhere}
-.pc.s3{grid-column:span 3}.pc.s6{grid-column:span 6;border-bottom:0}
+.pc.s3{grid-column:span 3}.pac .pc:nth-last-child(-n+2){border-bottom:0}
 .alr{border-color:#B42318}
 .alr .pbox-h{background:#FCE9E7;color:#8E1B12;border-bottom-color:#F1C0BA}
 .alr-g{columns:2;column-gap:2.5mm;padding:.6mm 1.4mm}
@@ -2414,7 +2414,7 @@ function extAbrir(){
 }
 function extFechar(){ var d = $('ext-dlg'); if (d){ d.hidden = true; } document.body.classList.remove('ext-aberto'); }
 /* ---------- Impressão A4 (layout compacto em quadros) ---------- */
-var IMP_SKIP = { nome: 1, prontuario: 1, dn: 1, idade: 1, sexo: 1, peso: 1, altura: 1, imc: 1, cirurgia: 1, data_cir: 1, hora_cir: 1, asa: 1, asa_e: 1, apto: 1, apto_motivo: 1, orient_cir: 1, anestesiologista: 1, crm_anest: 1, data_aval: 1, hora_aval: 1 };
+var IMP_SKIP = { nome: 1, prontuario: 1, dn: 1, idade: 1, sexo: 1, peso: 1, altura: 1, imc: 1, cirurgia: 1, cirurgiao: 1, data_cir: 1, hora_cir: 1, asa: 1, asa_e: 1, apto: 1, apto_motivo: 1, orient_cir: 1, anestesiologista: 1, crm_anest: 1, data_aval: 1, hora_aval: 1 };
 function impCel(rot, val, span){ return h('div', { 'class': 'pc' + (span ? ' s' + span : '') }, h('span', null, rot), h('b', null, val || '—')); }
 function impPaciente(){
   var idade = $('idade') ? $('idade').textContent : '';
@@ -2427,7 +2427,7 @@ function impPaciente(){
   return h('div', { 'class': 'pbox pac' }, h('div', { 'class': 'pgrid' },
     impCel('Paciente', txt('nome') + (txt('nome_social') ? ' (nome social: ' + txt('nome_social') + ')' : ''), 3), impCel('Registro', txt('prontuario')), impCel('Nasc. (idade)', dn), impCel('Sexo', sx),
     impCel('Cirurgia', txt('cirurgia'), 3), impCel('Data da cir.', cir), impCel('Peso · alt. · IMC', antr), impCel('ASA', asa),
-    impCel('Conclusão', apto, 6)));
+    impCel('Cirurgião', txt('cirurgiao'), 3), impCel('Conclusão', apto, 3)));
 }
 function impAlertas(){
   var A = window.ACESSO && window.ACESSO.nivel('painel') === 'oculto' ? [] : alerts();
@@ -3845,7 +3845,7 @@ SCHEMA.forEach(function(sec){ sec.fields.forEach(function(f){
 }); });
 render(); bind(); loadExample();
 window.PRONT = { num: function(id){ return NUMS[id] || id; }, rotulo: rotulo, qpPreparar: qpPreparar, qpAplicar: qpAplicar, qpTexto: qpTexto, reusoAtivo: function(){ return !!reusoInfo(); }, imprimir: impImprimir, pdfA4: impPdf, clearAll: clearAll, update: update, schema: SCHEMA, setVal: setVal, encerrado: function(){ return !!ENC; },
-  coletarSecao: coletarSecao, aplicarSecao: aplicarSecao, setAssinado: setAssinado, syncDmy: syncDmy, copiaTcle: copiaTcle };
+  coletarSecao: coletarSecao, aplicarSecao: aplicarSecao, setAssinado: setAssinado, syncDmy: syncDmy, copiaTcle: copiaTcle, cpfValido: cpfValido, extPodeUsar: extPodeUsar, extAbrir: extAbrir };
 })();
 </script>
 
@@ -4884,9 +4884,9 @@ $('dlg-reuso-form').addEventListener('submit', async function(e){
     }
     $('dlg-reuso').hidden = true;
     await abrirProntuario(id, true);
-    if (abrirExt && extPodeUsar()){
+    if (abrirExt && window.PRONT.extPodeUsar()){
       var se = $('sec-exames'); if (se) se.scrollIntoView({ block: 'start' });
-      extAbrir();
+      window.PRONT.extAbrir();
     } else if (modo !== 'branco'){ var sa = $('sec-atualizacao'); if (sa && !sa.hidden) sa.scrollIntoView({ block: 'start' }); }
   } catch (err){ msg(m, /fetch|network|Failed/i.test(err.message) ? SEM_REDE : err.message, 'err'); }
   finally { $('dlg-reuso-ok').disabled = false; }
@@ -5126,9 +5126,9 @@ async function tcCarregar(){
   respAlerta();
   return TC;
 }
-/* mapeia o índice (0-based) de cada declaração mostrada no tcle.html para o id tcle_d{N} usado aqui
-   (pula o índice 4, '@AUTORIZO', que não entra na leitura remota — a autorização de transfusão é presencial) */
-var TCLE_DECL_MAP = [0, 1, 2, 3, 5, 6];
+/* chave de cada declaração gravada pelo tcle.html (TX.declK) -> número N do campo tcle_dN daqui.
+   'aut' é a 5ª, autorização da anestesia; respostas anteriores a 22/12/2026 não a têm. */
+var TCLE_DECL_MAP = { d0: 0, d1: 1, d2: 2, d3: 3, aut: 4, d4: 5, d5: 6 };
 async function tcRespostas(){
   var r = await sb.rpc('tcle_convite_respostas', { p_convite: TC.id });
   if (r.error) throw new Error(/42501|Somente/.test((r.error.code || '') + r.error.message) ? 'Somente médicos e o administrador podem ver as marcações do paciente.' : 'Não foi possível ler as marcações do paciente.');
@@ -5154,19 +5154,19 @@ async function tcImportar(){
   var estado;
   try { estado = await tcRespostas(); } catch (e){ out.textContent = e.message; return; }
   var n = 0;
-  TCLE_DECL_MAP.forEach(function(destIdx, localIdx){
-    if (estado.marcadas && estado.marcadas['d' + localIdx]){
-      var cb = $('tcle_d' + destIdx);
+  Object.keys(TCLE_DECL_MAP).forEach(function(k){
+    if (estado.marcadas && estado.marcadas[k]){
+      var cb = $('tcle_d' + TCLE_DECL_MAP[k]);
       if (cb && !cb.checked){ cb.checked = true; n++; }
     }
   });
-  if (n) update();
+  if (n) window.PRONT.update();
   try { await sb.rpc('tcle_convite_importado', { p_convite: TC.id }); } catch (e){}
   await tcCarregar(); tcRender();
   var o2 = $('tcle-whats-out'); if (!o2) return;
   o2.innerHTML = '';
   var ok = document.createElement('div'); ok.className = 'qp-ok';
-  ok.textContent = n + ' declaração(ões) marcada(s) a partir da leitura do paciente.' + (estado.duvidas ? ' O paciente deixou uma dúvida — confira abaixo.' : '') + ' Confira tudo com o paciente na consulta antes de assinar.';
+  ok.textContent = n + ' declaração(ões) marcada(s) a partir da leitura do paciente.' + (estado.marcadas && estado.marcadas.aut ? '' : ' A 5ª (autorização da anestesia) não veio nesta resposta: marque com o paciente na consulta.') + (estado.duvidas ? ' O paciente deixou uma dúvida — confira abaixo.' : '') + ' Confira tudo com o paciente na consulta antes de assinar.';
   o2.appendChild(ok);
   if (estado.duvidas){ var dv = document.createElement('p'); dv.className = 'note'; dv.innerHTML = '<b>Dúvida do paciente: </b>' + String(estado.duvidas).replace(/</g, '&lt;'); o2.appendChild(dv); }
   if (window.ACESSO && window.ACESSO.sujo) window.ACESSO.sujo('tcle');
@@ -5295,7 +5295,7 @@ $('dlg-novo-form').addEventListener('submit', async function(e){
   if (!inst) return msg(m, 'Escolha a instituição.', 'err');
   if (nome.length < 3) return msg(m, 'Informe o nome completo do paciente.', 'err');
   if (tel.replace(/\D/g, '').length < 10) return msg(m, 'Informe o número de telefone/WhatsApp com DDD.', 'err');
-  if (cpf && !cpfValido(cpf)) return msg(m, 'CPF inválido. Confira os números ou deixe em branco.', 'err');
+  if (cpf && !window.PRONT.cpfValido(cpf)) return msg(m, 'CPF inválido. Confira os números ou deixe em branco.', 'err');
   var abrirQp = $('novo-qp-abrir').checked;
   $('dlg-novo-ok').disabled = true; msg(m, 'Criando…');
   try {

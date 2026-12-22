@@ -136,18 +136,20 @@ var TX = {
     ['Raro', 'Reação alérgica grave (anafilaxia); aspiração de conteúdo do estômago para o pulmão; despertar ou lembrança durante a anestesia geral; dificuldade para manter a respiração que exija manobras de emergência; arritmias cardíacas', 'Intoxicação pelo anestésico local (convulsões, arritmias); lesão de nervo com sintomas prolongados após bloqueio periférico'],
     ['Muito raro', 'Infarto, AVC, perda da visão, lesão de nervo por posicionamento, sequela neurológica permanente, parada cardíaca e morte', 'Lesão permanente de nervo ou da medula, paralisia, hematoma ou infecção na coluna, meningite, parada cardíaca e morte']
   ],
-  /* Mesmas 7 declarações do termo no prontuário (TX.decl); o índice 4 ('@AUTORIZO', autorização de
-     transfusão) fica de fora da leitura remota e é tratado presencialmente — ver nota abaixo. */
+  /* Mesmas 7 declarações do termo no prontuário (TX.decl), na mesma ordem e numeração. A 5ª é a
+     autorização da anestesia; aqui sem o nome do médico, que só é definido na consulta.
+     A opção sobre transfusão é outra pergunta e continua presencial. */
   decl: [
     'Li este termo (ou ele foi lido para mim) e recebi do anestesiologista explicações claras sobre a técnica anestésica proposta, seus benefícios, riscos, complicações possíveis e alternativas.',
     'Tive oportunidade e tempo para fazer perguntas, e todas foram respondidas de forma satisfatória.',
     'Prestei informações verdadeiras e completas sobre minha saúde e entendo que omitir informações pode aumentar os riscos.',
     'Entendo que a medicina não é uma ciência exata e que não há garantia absoluta de resultados.',
+    'Autorizo o anestesiologista responsável pelo meu atendimento, ou outro anestesiologista da equipe devidamente habilitado, a realizar a anestesia indicada neste termo, bem como as mudanças de técnica e os procedimentos adicionais que se tornarem necessários para minha segurança durante o ato.',
     'Estou ciente de que posso revogar este consentimento a qualquer momento antes do início do procedimento, sem qualquer prejuízo ao meu atendimento.',
     'Recebi uma cópia deste termo.'
   ],
-  /* índice (0-based) de cada item acima dentro do array completo de 7 declarações do prontuário */
-  declIdx: [0, 1, 2, 3, 5, 6]
+  /* chave gravada de cada item. d0 a d5 são as seis antigas: não renomear, há respostas salvas com elas */
+  declK: ['d0', 'd1', 'd2', 'd3', 'aut', 'd4', 'd5']
 };
 var TECH_MAP = {
   'Geral balanceada': 'Anestesia geral (venosa e inalatória)',
@@ -237,9 +239,10 @@ function montarPagina(){
   main.appendChild(declHint);
   var declWrap = h('div', { id: 'decl-wrap' });
   TX.decl.forEach(function(t, i){
-    var cb = h('input', { type: 'checkbox', id: 'd' + i, disabled: !leuTermo, onchange: function(){ MARCADAS['d' + i] = cb.checked; autosave(); atualizarBotao(); } });
-    if (MARCADAS['d' + i]) cb.checked = true;
-    var lb = h('label', { 'class': 'decl' + (leuTermo ? '' : ' locked'), 'for': 'd' + i }, cb, h('span', null, (i + 1) + '. ' + t));
+    var k = TX.declK[i];
+    var cb = h('input', { type: 'checkbox', id: 'dc-' + k, disabled: !leuTermo, onchange: function(){ MARCADAS[k] = cb.checked; autosave(); atualizarBotao(); } });
+    if (MARCADAS[k]) cb.checked = true;
+    var lb = h('label', { 'class': 'decl' + (leuTermo ? '' : ' locked'), 'for': 'dc-' + k }, cb, h('span', null, (i + 1) + '. ' + t));
     lb.addEventListener('click', function(e){
       if (!cb.disabled) return;
       e.preventDefault();
@@ -313,7 +316,7 @@ function montarPagina(){
   main.appendChild(h('div', { style: 'margin-top:18px' }, btn, prog));
 
   function atualizarBotao(){
-    var n = TX.decl.filter(function(_, i){ return MARCADAS['d' + i]; }).length;
+    var n = TX.declK.filter(function(k){ return MARCADAS[k]; }).length;
     var falta = !leuTermo ? 'ler o termo até o fim' : n < TX.decl.length ? (TX.decl.length - n) + ' declaração(ões)' : (!avisoLgpdOk ? 'o aviso de dados' : '');
     prog.textContent = falta ? (n + ' de ' + TX.decl.length + ' declarações marcadas · falta ' + falta) : (n + ' de ' + TX.decl.length + ' declarações marcadas');
     btn.disabled = !leuTermo || n < TX.decl.length || !avisoLgpdOk;
