@@ -56,6 +56,13 @@ h1{font-family:var(--cond);font-weight:600;font-size:clamp(24px,3.2vw,34px);line
 .strip .kv b{color:var(--ink);font-weight:600}
 .strip .allergy{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--crit-soft);color:var(--crit)}
 .strip .allergy.none{background:var(--surface-2);color:var(--muted);font-weight:500}
+.strip-go{display:inline-flex;gap:6px;flex-wrap:wrap}
+.strip-go .btn{padding:5px 10px;font-size:12.5px;white-space:nowrap}
+.resp-alerta{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.resp-alerta .ra-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 12px;border:2px solid var(--ok);border-radius:var(--radius);background:var(--ok-soft);font-size:13.5px;font-weight:600;color:var(--ok);animation:ra-pulso 1.6s ease-in-out 3}
+.resp-alerta .ra-item .btn{padding:5px 12px;font-size:12.5px}
+@keyframes ra-pulso{50%{box-shadow:0 0 0 4px var(--ok-soft)}}
+@media print{.strip-go,.resp-alerta{display:none!important}}
 .strip .alertlink{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
 .pill{display:inline-block;min-width:22px;text-align:center;padding:1px 7px;border-radius:999px;font-family:var(--mono);font-size:12px}
 .pill.crit{background:var(--crit);color:#fff}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.zero{background:var(--surface-2);color:var(--muted)}
@@ -392,6 +399,8 @@ aside h2{font-family:var(--cond);font-size:16px;font-weight:600;margin:0;padding
 .alerts li.warn{background:var(--warn-soft);border-color:var(--warn)}.alerts li.warn b{color:var(--warn)}
 .alerts li.info{background:var(--info-soft);border-color:var(--info)}.alerts li.info b{color:var(--info)}
 .alerts li.empty{border:0;color:var(--muted);background:none}
+.esc-det summary{font-family:var(--cond);font-size:16px;font-weight:600;padding:12px 14px;cursor:pointer}
+.esc-det[open] summary{border-bottom:1px solid var(--line)}
 .scores{margin:0;padding:6px 14px 12px}
 .scores div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dotted var(--line);font-size:13px}
 .scores div:last-child{border-bottom:0}
@@ -480,9 +489,7 @@ body.patient-mode .pm-only{display:flex}
       <button type="button" class="btn" id="btn-exemplo">Carregar exemplo</button>
       <button type="button" class="btn" id="btn-limpar">Nova avaliação</button>
       <button type="button" class="btn ext-btn" id="btn-extrator" hidden title="Extrator de exames (PDF padrão do laboratório): ler os laudos e preencher os campos" aria-label="Extrator de exames"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.2L4.6 18.4A1.7 1.7 0 0 0 6.1 21h11.8a1.7 1.7 0 0 0 1.5-2.6L14 9.2V3"/><path d="M7.2 15h9.6"/></svg><span>Extrator de exames</span></button>
-      <a class="btn ext-btn" id="lnk-extrator" hidden href="https://claude.ai/artifact/1JPuNQGjiFLLiFvjYx9YEF" target="_blank" rel="noopener" title="Abre o EXTRATOR DE PDF Padrão no claude.ai, em outra aba (entre com sua conta do Claude)" style="text-decoration:none"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Extrator PDF Padrão (claude.ai)</span></a>
       <button type="button" class="btn ext-btn" id="btn-whats" hidden title="Enviar o Questionário do Paciente por WhatsApp e importar as respostas"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M9 9.5h6M9 13h4"/></svg><span>Questionário do paciente (WhatsApp)</span><span class="qp-badge" id="qp-badge" hidden></span></button>
-      <a class="btn primary" href="#sec-resumo" style="text-decoration:none">Ir para o resumo</a>
     </div>
   </div>
   <div class="banner" id="banner">
@@ -501,7 +508,12 @@ body.patient-mode .pm-only{display:flex}
       <span class="kv" id="s-asa"></span>
       <span class="allergy none" id="s-alergia">Alergias não registradas</span>
       <a class="alertlink" href="#painel" id="strip-alerts"></a>
+      <span class="strip-go">
+        <button type="button" class="btn mini" id="go-topo" title="Voltar ao topo da página">↑ Voltar ao início</button>
+        <button type="button" class="btn mini primary" id="go-assinar" title="Ir para o fim do prontuário, onde fica a assinatura">Ir para assinar ↓</button>
+      </span>
     </div>
+    <div class="resp-alerta" id="resp-alerta" hidden role="status"></div>
     <nav class="secnav" id="secnav" aria-label="Seções"></nav>
   </div>
 
@@ -513,10 +525,10 @@ body.patient-mode .pm-only{display:flex}
           <h2>Alertas de segurança <span class="pill zero" id="alert-count">0</span></h2>
           <ul class="alerts" id="alerts"></ul>
         </div>
-        <div class="panel">
-          <h2>Escores</h2>
+        <details class="panel esc-det">
+          <summary>Escores</summary>
           <dl class="scores" id="scores"></dl>
-        </div>
+        </details>
       </div>
     </aside>
   </div>
@@ -2894,7 +2906,7 @@ function alerts(){
   if (exc.length) add('crit', 'Valor crítico em exame (Extrator)', exc.map(function(k){ var f = extDefs()[k]; return (f ? f.label : k) + ': ' + (f && f.t === 'chips' ? chip(k) : txt(k)) + (f && f.unit ? ' ' + f.unit : ''); }).join('; ') + '. Confira o laudo.');
   var vp = vadPreditores();
   var vad = vp.length > 0 || ck('c_vad') || chip('va_dificil').indexOf('Sim') === 0 || chip('mallampati') === 'IV' || ['2 a 2,9 cm', '< 2 cm'].indexOf(txt('abertura')) > -1 || ['5 a 5,9 cm', '< 5 cm'].indexOf(chip('dtm')) > -1 || chip('ulbt').indexOf('Classe III') === 0 || chip('mob_flex') === 'Muito reduzida' || chip('mob_ext') === 'Muito reduzida' || (SC.egri && SC.egri.any && SC.egri.v >= 4);
-  if (vad) add('crit', 'Via aérea difícil prevista', (vp.length ? 'Preditores: ' + vp.join('; ') + '. ' : '') + (SC.egri && SC.egri.any ? 'EGRI ' + SC.egri.v + '. ' : '') + 'Plano A/B/C, videolaringoscópio e carrinho de via aérea difícil em sala.');
+  if (vad) add('crit', chip('va_dificil').indexOf('Sim') === 0 ? 'Via aérea difícil prevista' : 'Preditores de via aérea difícil',(vp.length ? 'Preditores: ' + vp.join('; ') + '. ' : '') + (SC.egri && SC.egri.any ? 'EGRI ' + SC.egri.v + '. ' : '') + 'Plano A/B/C, videolaringoscópio e carrinho de via aérea difícil em sala.');
   if (C.tfg !== null && C.tfg < 30) add('warn', 'TFG ' + fmt(C.tfg, 0) + ' mL/min/1,73 m² (CKD-EPI)', 'Ajustar doses de fármacos de eliminação renal; cuidado com nefrotóxicos e potássio.');
   if (SC.langeron && SC.langeron.v >= 2) add('warn', 'Ventilação sob máscara difícil provável', SC.langeron.v + ' preditores de Langeron.');
   if (chip('aceita_transf') === 'Não (recusa)') add('crit', 'Recusa de transfusão', 'Documentar; planejar estratégias poupadoras de sangue.');
@@ -3045,7 +3057,6 @@ function update(){
     });
     computeBase(); applyAuto(); computeScores(); vadRefresh(); extRefsRender(); reusoRender();
     var b = $('btn-extrator'); if (b) b.hidden = !extPodeUsar();
-    var lk = $('lnk-extrator'); if (lk) lk.hidden = !extPodeUsar();
     var bw = $('btn-whats'); if (bw) bw.hidden = !(document.body.classList.contains('com-pront') && !ENC && window.ACESSO && window.ACESSO.nivel && window.ACESSO.nivel('ident') === 'editar');
     var btw = $('btn-tcle-whats'); if (btw) btw.hidden = !(document.body.classList.contains('com-pront') && !ENC && window.ACESSO && window.ACESSO.nivel && window.ACESSO.nivel('tcle') === 'editar');
     var A = alerts(); renderAlerts(A); renderStrip(); renderPanelScores(); renderUI();
@@ -3278,10 +3289,9 @@ function tcleRender(){
     h('p', null, 'Os dados do paciente, o procedimento e a técnica são preenchidos a partir das seções anteriores. Entregue o aparelho ao paciente para ler, marcar as declarações e assinar; depois assine como anestesiologista e baixe o PDF.'),
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
       h('button', { type: 'button', 'class': 'btn primary', id: 'btn-pm-on' }, 'Entregar ao paciente'),
-      h('button', { type: 'button', 'class': 'btn', id: 'btn-tcle-whats' }, 'Enviar link do TCLE por WhatsApp (leitura antecipada)', h('span', { 'class': 'qp-badge', id: 'tcle-badge', hidden: true })),
-      h('button', { type: 'button', 'class': 'btn', id: 'btn-tcle-pdf-top' }, 'Enviar PDF do TCLE por WhatsApp')),
-    h('p', { 'class': 'legend' }, h('b', null, 'Link: '), 'abre o formulário no celular do paciente, que lê e marca cada item (sem assinar); as respostas aparecem aqui para importar. ', h('b', null, 'PDF: '), 'manda o documento pronto para o paciente só ler — rascunho antes da assinatura, ou o termo já assinado depois (mesmo botão do final da seção).'),
-    h('span', { 'class': 'pdfmsg', id: 'pdfpactopmsg' })));
+      h('button', { type: 'button', 'class': 'btn', id: 'btn-tcle-whats' }, 'Enviar TCLE por WhatsApp (link + cópia em PDF)', h('span', { 'class': 'qp-badge', id: 'tcle-badge', hidden: true }))),
+    h('p', { 'class': 'legend' }, 'Abre o WhatsApp com o link pessoal do paciente e baixa a cópia do termo em PDF (não precisa estar assinada) para você arrastar para a conversa. Na página do link, ele precisa rolar o termo inteiro antes de marcar as declarações. A assinatura é presencial. Quando ele enviar, aparece um aviso aqui e no topo da tela para importar.'),
+    h('div', { 'class': 'resp-alerta', id: 'tcle-alerta', hidden: true })));
   root.appendChild(h('div', { 'class': 'tcle-bar pm-only' },
     h('p', null, h('b', null, 'Termo de Consentimento Livre e Esclarecido para Anestesia. '), 'Leia com calma, marque cada declaração e assine no final. Pergunte ao anestesiologista se tiver qualquer dúvida.'),
     h('button', { type: 'button', 'class': 'btn', id: 'btn-pm-off' }, 'Devolver ao médico')));
@@ -3378,7 +3388,6 @@ function tcleRender(){
     else if (id === 'btn-sug-riscos') suggestRisks();
     else if (id === 'btn-pdf') downloadPdf();
     else if (id === 'btn-pdf-pac') enviarPdfPaciente('pdfpacmsg');
-    else if (id === 'btn-tcle-pdf-top') enviarPdfPaciente('pdfpactopmsg');
     else if (id === 'btn-minha-assin') usarMinhaAssinatura();
   });
   return root;
@@ -3674,11 +3683,20 @@ function downloadPdf(){
   try { blob = buildPdf().output('blob'); } catch (err){ say('Não foi possível gerar o PDF.', true); return; }
   saveFile(blob, pdfFileName(), say);
 }
+/* Cópia do TCLE em PDF para enviar junto com o link (não precisa estar assinada).
+   Baixa o arquivo e devolve { ok, nome, msg }; o WhatsApp não aceita anexo automático de um site. */
+function copiaTcle(){
+  var r = { ok: false, nome: pdfFileName(), msg: '' };
+  if (!window.jspdf){ r.msg = 'Não foi possível carregar o gerador de PDF.'; return Promise.resolve(r); }
+  var blob;
+  try { update(); blob = buildPdf().output('blob'); } catch (e){ r.msg = 'Não foi possível gerar o PDF.'; return Promise.resolve(r); }
+  return Promise.resolve(saveFile(blob, r.nome, function(t, err){ r.msg = t; r.ok = !err && t !== 'Download cancelado.'; })).then(function(){ return r; });
+}
 function enviarPdfPaciente(msgId){
   var msg = $(msgId || 'pdfpacmsg'); if (!msg) return;
   function say(t, err){ msg.textContent = t; msg.className = 'pdfmsg' + (err ? ' err' : ''); }
   if (!window.jspdf){ say('Não foi possível carregar o gerador de PDF. Recarregue a página e tente de novo.', true); return; }
-  var tel = qpDigitos(campo('telefone') || '');
+  var tel = txt('telefone').replace(/\D/g, ''); if (tel.length === 10 || tel.length === 11) tel = '55' + tel;
   var textoWa = (SIG.sig && SIG.med) ? 'Olá! Segue o Termo de Consentimento (TCLE) já assinado, em PDF, para sua referência.' : 'Olá! Segue o Termo de Consentimento (TCLE), em PDF, para você ler com calma antes da consulta. A assinatura será feita presencialmente.';
   // O WhatsApp é aberto já aqui, ainda dentro do clique do usuário: o navegador
   // só permite abrir uma aba nova sem bloquear como pop-up nesse instante exato.
@@ -3807,6 +3825,11 @@ function bind(){
   $('btn-exemplo').addEventListener('click', loadExample);
   $('btn-encerrar').addEventListener('click', encerrar);
   $('btn-pdf-pront').addEventListener('click', pdfProntuario);
+  $('go-topo').addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('go-assinar').addEventListener('click', function(){
+    var alvo = [$('enc-box'), $('assin-final'), $('sec-resumo')].filter(function(e){ return e && !e.hidden && e.offsetParent; })[0];
+    if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }); else window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  });
   function dizImp(t, err){ var m = $('imp-msg'); m.textContent = t; m.className = 'pdfmsg' + (err ? ' err' : ''); }
   $('btn-imp-ver').addEventListener('click', impVisualizar);
   $('btn-extrator').addEventListener('click', extAbrir);
@@ -3823,7 +3846,7 @@ SCHEMA.forEach(function(sec){ sec.fields.forEach(function(f){
 }); });
 render(); bind(); loadExample();
 window.PRONT = { num: function(id){ return NUMS[id] || id; }, rotulo: rotulo, qpPreparar: qpPreparar, qpAplicar: qpAplicar, qpTexto: qpTexto, reusoAtivo: function(){ return !!reusoInfo(); }, imprimir: impImprimir, pdfA4: impPdf, clearAll: clearAll, update: update, schema: SCHEMA, setVal: setVal, encerrado: function(){ return !!ENC; },
-  coletarSecao: coletarSecao, aplicarSecao: aplicarSecao, setAssinado: setAssinado, syncDmy: syncDmy };
+  coletarSecao: coletarSecao, aplicarSecao: aplicarSecao, setAssinado: setAssinado, syncDmy: syncDmy, copiaTcle: copiaTcle };
 })();
 </script>
 
@@ -4084,7 +4107,7 @@ body.auth-ok #btn-exemplo,body.auth-ok #btn-limpar,body.auth-ok #banner,body.aut
       <div class="dlg-acts" style="flex-wrap:wrap">
         <button class="btn" type="button" id="tcle-whats-fechar">Fechar</button>
         <button class="btn" type="button" id="tcle-whats-copiar">Gerar e copiar o link</button>
-        <button class="btn primary" type="submit" id="tcle-whats-enviar">Gerar link e abrir o WhatsApp</button>
+        <button class="btn primary" type="submit" id="tcle-whats-enviar">Enviar link + PDF pelo WhatsApp</button>
       </div>
       <div id="tcle-whats-link" hidden></div>
     </form>
@@ -4900,18 +4923,55 @@ function qpModelo(){
     'O link é pessoal e vale até {validade}. Se tiver dúvidas, responda esta mensagem.\n\n' + avisoLgpdWa();
 }
 async function qpCarregar(){
-  QP = null;
-  var bd = $('qp-badge'); if (bd){ bd.hidden = true; bd.textContent = ''; }
-  if (!ATUAL) return null;
-  var r;
-  try { r = await sb.from('convites_paciente').select('id, criado_em, expira_em, revogado, aberto_em, respondido_em, atualizado_em, importado_em, telefone').eq('avaliacao_id', ATUAL.id).order('criado_em', { ascending: false }).limit(1); } catch (e){ return null; }
+  var bd = $('qp-badge');
+  if (!ATUAL){ QP = null; if (bd) bd.hidden = true; respAlerta(); return null; }
+  var id = ATUAL.id, r;
+  try { r = await sb.from('convites_paciente').select('id, criado_em, expira_em, revogado, aberto_em, respondido_em, atualizado_em, importado_em, telefone').eq('avaliacao_id', id).order('criado_em', { ascending: false }).limit(1); } catch (e){ return QP; }
+  if (!ATUAL || ATUAL.id !== id || (r && r.error)) return QP;
   QP = r && r.data && r.data[0] || null;
-  if (bd && QP){
-    var st = QP.respondido_em ? (QP.importado_em ? '' : 'respondido') : (!QP.revogado && new Date(QP.expira_em) > new Date() ? (QP.aberto_em ? 'em preenchimento' : 'enviado') : '');
+  if (bd){
+    var st = !QP ? '' : QP.respondido_em ? (QP.importado_em ? '' : 'respondido') : (!QP.revogado && new Date(QP.expira_em) > new Date() ? (QP.aberto_em ? 'em preenchimento' : 'enviado') : '');
     bd.textContent = st; bd.hidden = !st; bd.className = 'qp-badge' + (st === 'respondido' ? ' on' : '');
   }
+  respAlerta();
   return QP;
 }
+/* Aviso de respostas do paciente ainda não importadas: no cabeçalho fixo e na seção 18.
+   Confere o banco a cada minuto enquanto um prontuário não assinado está aberto. */
+function respAlerta(){
+  var box = $('resp-alerta'), sec = $('tcle-alerta');
+  var aberto = !!ATUAL && ATUAL.status !== 'assinada' && document.body.classList.contains('com-pront');
+  var qpN = aberto && QP && QP.respondido_em && !QP.importado_em;
+  var tcN = aberto && TC && TC.respondido_em && !TC.importado_em;
+  var medico = podeVerRespostas();
+  function item(txt, quando, abrir){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
+    b.textContent = medico ? 'Importar' : 'Ver situação';
+    b.addEventListener('click', abrir);
+    var s = document.createElement('span'); s.className = 'ra-tx';
+    s.textContent = txt + ' em ' + dataHora(quando) + (medico ? '.' : '. A importação é feita pelo médico.');
+    var d = document.createElement('div'); d.className = 'ra-item'; d.appendChild(s); d.appendChild(b);
+    return d;
+  }
+  function abrirQp(){ $('btn-whats').click(); }
+  function abrirTc(){ $('btn-tcle-whats').click(); }
+  if (box){
+    box.innerHTML = '';
+    if (qpN) box.appendChild(item('O paciente respondeu o questionário', QP.respondido_em, abrirQp));
+    if (tcN) box.appendChild(item('O paciente leu o TCLE e enviou as marcações', TC.respondido_em, abrirTc));
+    box.hidden = !(qpN || tcN);
+  }
+  if (sec){
+    sec.innerHTML = '';
+    if (tcN) sec.appendChild(item('O paciente leu o TCLE e enviou as marcações', TC.respondido_em, abrirTc));
+    sec.hidden = !tcN;
+  }
+}
+setInterval(function(){
+  if (!ATUAL || ATUAL.status === 'assinada' || document.hidden){ respAlerta(); return; }
+  qpCarregar(); tcCarregar();
+}, 60000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && ATUAL && ATUAL.status !== 'assinada'){ qpCarregar(); tcCarregar(); } });
 function qpStatusTexto(c){
   if (!c) return ['Ainda não enviado para este prontuário.', ''];
   if (c.respondido_em) return ['Respondido pelo paciente em ' + dataHora(c.respondido_em) + (c.importado_em ? ' · respostas já importadas em ' + dataHora(c.importado_em) : ' · respostas ainda não importadas') + '.', c.importado_em ? 'ok' : 'novo'];
@@ -5049,21 +5109,22 @@ function tcModelo(){
   var nome = (campo('nome') || (ATUAL && ATUAL.paciente_nome) || '').split(' ')[0];
   var dc = campo('data_cir') || (ATUAL && ATUAL.data_cirurgia) || '', inst = ATUAL ? nomeInst(ATUAL.instituicao_id) : '';
   return 'Olá' + (nome ? ', ' + nome : '') + '! Aqui é a equipe de anestesia da ' + ((EMPRESA.nome || 'SASB').split(/\s[–-]\s/)[0]) + '.\n\n' +
-    'Antes da sua cirurgia' + (inst && inst !== '—' ? ' no ' + inst : '') + (dc ? ' (' + dataBR(dc) + ')' : '') + ', pedimos que leia com calma, pelo link abaixo, o Termo de Consentimento (TCLE) e marque o que já entendeu. A assinatura (sua e do anestesiologista) será feita presencialmente, na consulta.\n\n' +
+    'Antes da sua cirurgia' + (inst && inst !== '—' ? ' no ' + inst : '') + (dc ? ' (' + dataBR(dc) + ')' : '') + ', pedimos que leia com calma, pelo link abaixo, o Termo de Consentimento (TCLE) até o fim e marque o que já entendeu. Na mesma página você pode baixar o termo em PDF. A assinatura (sua e do anestesiologista) será feita presencialmente, na consulta.\n\n' +
     avisoLgpdWaCurto() + '\n\n{link}\n\n' +
     'O link é pessoal e vale até {validade}. Se tiver dúvidas, responda esta mensagem ou escreva no próprio formulário.\n\n' + avisoLgpdWa();
 }
 async function tcCarregar(){
-  TC = null;
-  var bd = $('tcle-badge'); if (bd){ bd.hidden = true; bd.textContent = ''; }
-  if (!ATUAL) return null;
-  var r;
-  try { r = await sb.from('convites_tcle').select('id, criado_em, expira_em, revogado, aberto_em, respondido_em, atualizado_em, importado_em, telefone').eq('avaliacao_id', ATUAL.id).order('criado_em', { ascending: false }).limit(1); } catch (e){ return null; }
+  var bd = $('tcle-badge');
+  if (!ATUAL){ TC = null; if (bd) bd.hidden = true; respAlerta(); return null; }
+  var id = ATUAL.id, r;
+  try { r = await sb.from('convites_tcle').select('id, criado_em, expira_em, revogado, aberto_em, respondido_em, atualizado_em, importado_em, telefone').eq('avaliacao_id', id).order('criado_em', { ascending: false }).limit(1); } catch (e){ return TC; }
+  if (!ATUAL || ATUAL.id !== id || (r && r.error)) return TC;
   TC = r && r.data && r.data[0] || null;
-  if (bd && TC){
-    var st = TC.respondido_em ? (TC.importado_em ? '' : 'respondido') : (!TC.revogado && new Date(TC.expira_em) > new Date() ? (TC.aberto_em ? 'em leitura' : 'enviado') : '');
+  if (bd){
+    var st = !TC ? '' : TC.respondido_em ? (TC.importado_em ? '' : 'respondido') : (!TC.revogado && new Date(TC.expira_em) > new Date() ? (TC.aberto_em ? 'em leitura' : 'enviado') : '');
     bd.textContent = st; bd.hidden = !st; bd.className = 'qp-badge' + (st === 'respondido' ? ' on' : '');
   }
+  respAlerta();
   return TC;
 }
 /* mapeia o índice (0-based) de cada declaração mostrada no tcle.html para o id tcle_d{N} usado aqui
@@ -5152,8 +5213,11 @@ $('tcle-whats-form').addEventListener('submit', async function(e){
       if (!x) throw new Error('Não foi possível identificar o prontuário atual. Feche esta janela, abra o prontuário e tente novamente.');
       var wa = 'https://wa.me/' + (dig || '') + '?text=' + encodeURIComponent(x.texto);
       if (win && !win.closed){ try { win.opener = null; win.location.href = wa; } catch (y){ win = null; } }
-      msg(m, win ? 'WhatsApp aberto em outra aba. Confira a mensagem e toque em enviar.' : 'Link gerado. Clique em "Abrir o WhatsApp com a mensagem".');
       tcMostrarLink(x, wa);
+      msg(m, 'Link gerado. Preparando a cópia em PDF…');
+      var pdf = await window.PRONT.copiaTcle();
+      msg(m, (win ? 'WhatsApp aberto em outra aba: toque em enviar na mensagem com o link. ' : 'Link gerado: clique em "Abrir o WhatsApp com a mensagem" e envie. ') +
+        (pdf.ok ? 'Depois, arraste para a conversa o arquivo "' + pdf.nome + '", que está nos seus downloads.' : 'A cópia em PDF não foi baixada (' + pdf.msg + ') O paciente ainda pode baixá-la na página do link.'), pdf.ok ? undefined : 'err');
     } catch (err){ if (win) try { win.close(); } catch (y){} msg(m, /fetch|network|Failed/i.test(err.message) ? SEM_REDE : err.message, 'err'); }
     finally { $('tcle-whats-enviar').disabled = false; }
   } catch (outer){
@@ -5291,6 +5355,7 @@ async function abrirProntuario(id, novo){
   window.scrollTo(0, 0);
   try { sb.rpc('registrar_leitura', { p_id: id }); } catch (e){}
   checarAnteriores();
+  QP = null; TC = null;
   qpCarregar();
   tcCarregar();
 }
