@@ -252,14 +252,15 @@ var STEPS = [
   { t: 'text', id: 'responsavel', q: 'Nome do responsável legal', f: 'responsavel', when: function(A){ var a = age(A); return a !== null && a < 18 && A.quem !== 2; } },
   { t: 'text', id: 'responsavel_parent', q: 'Parentesco ou vínculo do responsável', ph: 'mãe, pai, tutor, curador…', f: 'responsavel_parent', when: function(A){ return !!A.responsavel && A.quem !== 2; } },
   { t: 'tel', id: 'telefone', q: 'Telefone com WhatsApp', f: 'telefone', ph: '(73) 90000-0000', mask: 'tel' },
+  { t: 'text', id: 'email', q: 'E-mail', f: 'email', ph: 'nome@provedor.com', mode: 'email', ac: 'email', opt: 1 },
   { t: 'fields', id: 'emerg', q: 'Contato para emergência', help: 'Alguém próximo que possamos chamar, se precisar.',
     cols: [{ k: 'nome', l: 'Nome' }, { k: 'par', l: 'Parentesco', opts: ['Filho(a)', 'Cônjuge', 'Pai / mãe', 'Irmão(ã)', 'Amigo(a)', 'Outro'] }, { k: 'tel', l: 'Telefone', mask: 'tel', ph: '(73) 90000-0000' }],
-    build: function(v, put){ var who = [clean(v.nome), v.par ? v.par.toLowerCase() : ''].filter(Boolean).join(', '); var s = [who, clean(v.tel)].filter(Boolean).join(' — '); if (s) put('contato_emerg', s); } },
+    build: function(v, put){ var who = [clean(v.nome), v.par ? v.par.toLowerCase() : ''].filter(Boolean).join(', '); if (who) put('contato_emerg', who); if (clean(v.tel)) put('contato_emerg_tel', clean(v.tel)); } },
   { t: 'single', id: 'estado_civil', q: 'Estado civil', f: 'estado_civil', opts: [['Solteiro(a)'], ['Casado(a) ou em união estável', { estado_civil: 'Casado(a) / união estável' }], ['Divorciado(a)'], ['Viúvo(a)']] },
   { t: 'text', id: 'profissao', q: 'Profissão ou ocupação', f: 'profissao' },
   { t: 'single', id: 'cor', q: 'Cor ou raça', help: 'Como você se declara (padrão do IBGE).', opts: [['Preta', { cor: 'Preta' }], ['Branca', { cor: 'Branca' }], ['Parda', { cor: 'Parda' }], ['Amarela', { cor: 'Amarela' }], ['Indígena', { cor: 'Indígena' }], ['Prefiro não declarar', { cor: 'Não declarar' }]] },
   { t: 'single', id: 'escolaridade', q: 'Até quando estudou?', opts: [['Não sei ler e escrever', { escolaridade: 'Não alfabetizado' }], ['Ensino fundamental incompleto (não terminou o 9º ano)', { escolaridade: 'Fundamental incompleto' }], ['Ensino fundamental completo', { escolaridade: 'Fundamental completo' }], ['Ensino médio incompleto', { escolaridade: 'Médio incompleto' }], ['Ensino médio completo', { escolaridade: 'Médio completo' }], ['Faculdade', { escolaridade: 'Superior' }], ['Pós-graduação', { escolaridade: 'Pós-graduação' }]] },
-  { t: 'single', id: 'religiao', q: 'Religião', help: 'Algumas religiões têm orientações sobre transfusão de sangue.', opts: [['Católica', { religiao: 'Católica' }], ['Evangélica', { religiao: 'Evangélica' }], ['Candomblé ou Umbanda', { religiao: 'Candomblé / Umbanda' }], ['Testemunha de Jeová', { religiao: 'Testemunha de Jeová' }], ['Outra religião', { religiao: 'Outro' }], ['Não tenho religião', {}]] },
+  { t: 'single', id: 'religiao', q: 'Religião', help: 'Algumas religiões têm orientações sobre transfusão de sangue.', opts: [['Católica', { religiao: 'Católica' }], ['Evangélica', { religiao: 'Evangélica' }], ['Candomblé ou Umbanda', { religiao: 'Candomblé / Umbanda' }], ['Testemunha de Jeová', { religiao: 'Testemunha de Jeová' }], ['Outra religião', { religiao: 'Outro' }], ['Não tenho religião', { religiao: 'Sem religião' }]] },
   { t: 'text', id: 'religiao_outro', q: 'Qual religião?', f: 'religiao_outro', when: function(A){ return pick(A, 'religiao') === 'Outra religião'; } },
   { t: 'text', id: 'naturalidade', q: 'Cidade onde nasceu', f: 'naturalidade', opt: 1 },
   { t: 'fields', id: 'end', q: 'Endereço', help: 'Comece pelo CEP.', cep: 1,
@@ -269,10 +270,10 @@ var STEPS = [
       var e = [clean(v.rua), clean(v.num) ? 'nº ' + clean(v.num) : '', clean(v.compl), clean(v.bairro), clean(v.cep) ? 'CEP ' + clean(v.cep) : ''].filter(Boolean).join(', ');
       if (e) put('endereco', e);
       var c = [clean(v.cidade), clean(v.uf).toUpperCase()].filter(Boolean).join(' / '); if (c) put('cidade', c); } },
-  { t: 'single', id: 'pagto', q: 'Como será o atendimento?', opts: [['Particular', { convenio: 'PARTICULAR' }], ['Plano de saúde', {}], ['SUS', {}]] },
+  { t: 'single', id: 'pagto', q: 'Como será o atendimento?', opts: [['Particular', { convenio: 'PARTICULAR' }], ['Plano de saúde', {}], ['SUS', { convenio: 'Outro', convenio_outro: 'SUS' }]] },
   { t: 'single', id: 'plano_nome', q: 'Qual plano de saúde?', when: function(A){ return pick(A, 'pagto') === 'Plano de saúde'; },
-    opts: PLANOS.map(function(x){ return [x[0], { convenio: x[1] }]; }).concat([['Outro plano', {}]]) },
-  { t: 'text', id: 'plano_outro', q: 'Nome do plano', when: function(A){ return pick(A, 'plano_nome') === 'Outro plano'; } },
+    opts: PLANOS.map(function(x){ return [x[0], { convenio: x[1] }]; }).concat([['Outro plano', { convenio: 'Outro' }]]) },
+  { t: 'text', id: 'plano_outro', q: 'Nome do plano', f: 'convenio_outro', when: function(A){ return pick(A, 'plano_nome') === 'Outro plano'; } },
   { t: 'text', id: 'carteirinha', q: 'Número da carteirinha', mode: 'numeric', opt: 1, when: function(A){ return pick(A, 'pagto') === 'Plano de saúde'; } },
   { t: 'checks', id: 'comunic', q: 'Alguma destas situações vale para o paciente?', help: 'Assim a equipe se prepara para conversar da melhor forma.', none: 'Nenhuma', items: [
     { l: 'Não ouve bem', v: 'dificuldade auditiva', cm: 'Surdez', d: false }, { l: 'Não enxerga bem', v: 'deficiência visual', cm: 'Deficiência visual', d: false },
@@ -732,16 +733,16 @@ var STEPS = [
 ]},
 
 { id: 'transfusao', title: 'Transfusão de sangue', qs: [
+  { t: 'single', id: 'aceita', q: 'Se for necessário durante a cirurgia, aceita receber sangue?', opts: [
+    ['Sim, aceito', { aceita_transf: 'Sim' }], ['Não aceito', { aceita_transf: 'Não (recusa)' }], ['Aceito apenas alguns tratamentos', { aceita_transf: 'Aceita parcialmente' }], ['Quero conversar com o médico antes', {}]] },
+  { t: 'text', id: 'transf_motivo', q: 'Pode contar o motivo?', help: 'A equipe respeita a sua decisão e vai conversar sobre alternativas.', ph: 'ex.: sou Testemunha de Jeová', f: 'transf_religiao', opt: 1, when: function(A){ var a = pick(A, 'aceita'); return a === 'Não aceito' || a === 'Aceito apenas alguns tratamentos'; } },
+  { t: 'text', id: 'transf_aceita_det', q: 'O que aceita?', ph: 'ex.: albumina, recuperação do próprio sangue', f: 'transf_aceita_det', opt: 1, when: function(A){ return pick(A, 'aceita') === 'Aceito apenas alguns tratamentos'; } },
   { t: 'single', id: 'transf_prev', q: 'Já recebeu transfusão de sangue?', opts: [['Não', { transf_prev: 'Não' }], ['Sim', { transf_prev: 'Sim' }], ['Não sei', { transf_prev: 'Não sabe' }]] },
   { t: 'rows', id: 'transf', q: 'Quando e por quê?', add: 'Adicionar outra transfusão', f: 'transf_tab', min: 1, when: function(A){ return pick(A, 'transf_prev') === 'Sim'; },
     cols: [{ k: 'q', l: 'Quando', ph: '2019' }, { k: 'm', l: 'Motivo', ph: 'parto, cirurgia, anemia…' }, { k: 'r', l: 'Teve alguma reação?', ph: 'deixe em branco se não teve' }],
     /* Colunas do Prontuário: Data (dd/mm/aaaa) | Hemocomponente | Nº de bolsas | Motivo | Reação transfusional */
     row: function(r){ var m = clean(r.m); if (clean(r.q)) m += (m ? ' ' : '') + '(' + clean(r.q) + ')'; return ['', '', '', m, clean(r.r)]; } },
-  { t: 'text', id: 'tipo_sang', q: 'Sabe o tipo de sangue?', ph: 'ex.: O+', f: 'tipo_sang', opt: 1 },
-  { t: 'single', id: 'aceita', q: 'Se for necessário durante a cirurgia, aceita receber sangue?', opts: [
-    ['Sim, aceito', { aceita_transf: 'Sim' }], ['Não aceito', { aceita_transf: 'Não (recusa)' }], ['Aceito apenas alguns tratamentos', { aceita_transf: 'Aceita parcialmente' }], ['Quero conversar com o médico antes', {}]] },
-  { t: 'text', id: 'transf_motivo', q: 'Pode contar o motivo?', help: 'A equipe respeita a sua decisão e vai conversar sobre alternativas.', ph: 'ex.: sou Testemunha de Jeová', f: 'transf_religiao', opt: 1, when: function(A){ var a = pick(A, 'aceita'); return a === 'Não aceito' || a === 'Aceito apenas alguns tratamentos'; } },
-  { t: 'text', id: 'transf_aceita_det', q: 'O que aceita?', ph: 'ex.: albumina, recuperação do próprio sangue', f: 'transf_aceita_det', opt: 1, when: function(A){ return pick(A, 'aceita') === 'Aceito apenas alguns tratamentos'; } }
+  { t: 'text', id: 'tipo_sang', q: 'Sabe o tipo de sangue?', ph: 'ex.: O+', f: 'tipo_sang', opt: 1 }
 ]},
 
 { id: 'final', title: 'Para terminar', qs: [
@@ -1308,13 +1309,8 @@ function build(){
       out.comunicacao_outro = cSel.map(function(it){ var d = clean(cq.det[QI.comunic.items.indexOf(it)]); return it.v + (d ? ' (' + d + ')' : ''); }).join('; ');
     }
   }
-  /* Plano de saúde fora da lista e carteirinha */
-  if (qVisible(QI.carteirinha)){
-    var mat = [];
-    if (pick(A, 'plano_nome') === 'Outro plano' && clean(A.plano_outro)) mat.push('Plano ' + clean(A.plano_outro));
-    if (clean(A.carteirinha)) mat.push(clean(A.carteirinha));
-    if (mat.length) out.convenio_mat = mat.join(' — nº ');
-  }
+  /* Carteirinha do plano */
+  if (qVisible(QI.carteirinha) && clean(A.carteirinha)) out.convenio_mat = clean(A.carteirinha);
   /* Tabagismo: "Parou há" no formato do Prontuário (anos e meses) */
   var tp = A.tab_parou;
   if (qVisible(QI.tab_parou) && tp && (clean(tp.a) || clean(tp.m))){ var ym = ymTexto(clean(tp.a) || 0, clean(tp.m) || 0); if (ym) out.tab_parou = ym; }

@@ -97,6 +97,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 fieldset legend{padding:0;margin-bottom:5px}
 .chipset{display:flex;flex-wrap:wrap;gap:6px}
 .outro-in{margin-top:8px;max-width:420px}
+.chip.legado:not(:has(input:checked)){display:none}
 .hm{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .dt-box{position:relative;display:flex;gap:6px;align-items:stretch}
 .dt-box input[type=text]{flex:1;min-width:0;font-variant-numeric:tabular-nums}
@@ -561,24 +562,26 @@ var SCHEMA = [
   { t: 'text', id: 'nome', label: 'Nome completo', span: 6 },
   { t: 'text', id: 'nome_social', label: 'Nome social', span: 3, upper: true },
   { t: 'text', id: 'prontuario', label: 'Prontuário / registro', span: 3 },
+  { t: 'text', id: 'documento', label: 'CPF', span: 3, mask: 'cpf', ph: '000.000.000-00' },
+  { t: 'text', id: 'doc_outro', label: 'Outro documento', span: 3, ph: 'tipo e número' },
+  { t: 'text', id: 'email', label: 'E-mail', span: 6, ph: 'nome@provedor.com' },
   { t: 'date', id: 'dn', label: 'Data de nascimento', span: 4, passado: true },
   { t: 'calc', id: 'idade', label: 'Idade', span: 2 },
-  { t: 'chips', id: 'sexo', label: 'Sexo biológico', options: ['Feminino', 'Masculino'], outro: true, span: 3 },
+  { t: 'chips', id: 'sexo', label: 'Sexo biológico', options: ['Feminino', 'Masculino'], legado: ['Outro'], span: 3 },
   { t: 'text', id: 'genero', label: 'Gênero autopercebido', span: 3 },
   { t: 'chips', id: 'cor', label: 'Cor / raça (autodeclarada)', options: ['Preta', 'Branca', 'Parda', 'Amarela', 'Indígena', 'Não declarar'], span: 12 },
   { t: 'chips', id: 'estado_civil', label: 'Estado civil', options: ['Solteiro(a)', 'Casado(a) / união estável', 'Divorciado(a)', 'Viúvo(a)'], span: 12 },
   { t: 'text', id: 'profissao', label: 'Profissão / ocupação', span: 4 },
   { t: 'select', id: 'escolaridade', label: 'Escolaridade', options: ['Não alfabetizado', 'Fundamental incompleto', 'Fundamental completo', 'Médio incompleto', 'Médio completo', 'Superior', 'Pós-graduação'], span: 4 },
   { t: 'text', id: 'naturalidade', label: 'Naturalidade', span: 4, ph: 'cidade – UF' },
-  { t: 'chips', id: 'religiao', label: 'Religião', options: ['Católica', 'Evangélica', 'Candomblé / Umbanda', 'Testemunha de Jeová'], outro: true, span: 12 },
+  { t: 'chips', id: 'religiao', label: 'Religião', options: ['Católica', 'Evangélica', 'Candomblé / Umbanda', 'Testemunha de Jeová', 'Sem religião'], outro: true, span: 12 },
   { t: 'text', id: 'endereco', label: 'Endereço', span: 6 },
   { t: 'text', id: 'cidade', label: 'Cidade / UF', span: 3 },
   { t: 'text', id: 'telefone', label: 'Telefone', span: 3, mask: 'tel', ph: '(73) 9 9999-9999' },
-  { t: 'text', id: 'documento', label: 'CPF', span: 3, mask: 'cpf', ph: '000.000.000-00' },
-  { t: 'text', id: 'doc_outro', label: 'Outro documento', span: 3, ph: 'tipo e número' },
-  { t: 'chips', id: 'convenio', label: 'Convênio', options: ['PARTICULAR', 'UNIMED', 'PLANSERV', 'BRADESCO', 'CASSI', 'SULAMÉRICA', 'PLANSUL', 'AMIL', 'SAÚDE CAIXA', 'POSTAL SAÚDE', 'FUSEX', 'CAMED'], span: 12 },
+  { t: 'chips', id: 'convenio', label: 'Convênio', options: ['PARTICULAR', 'UNIMED', 'PLANSERV', 'BRADESCO', 'CASSI', 'SULAMÉRICA', 'PLANSUL', 'AMIL', 'SAÚDE CAIXA', 'POSTAL SAÚDE', 'FUSEX', 'CAMED'], outro: true, span: 12 },
   { t: 'text', id: 'convenio_mat', label: 'Nº da carteirinha / matrícula', span: 4 },
-  { t: 'text', id: 'contato_emerg', label: 'Contato de emergência (nome, parentesco, telefone)', span: 8 },
+  { t: 'text', id: 'contato_emerg', label: 'Contato de emergência (nome, parentesco)', span: 5 },
+  { t: 'text', id: 'contato_emerg_tel', label: 'Telefone de emergência', span: 3, mask: 'tel', ph: '(73) 9 9999-9999' },
   { t: 'text', id: 'responsavel', label: 'Responsável legal (menor ou incapaz)', span: 4 },
   { t: 'text', id: 'responsavel_parent', label: 'Parentesco / vínculo', span: 3 },
   { t: 'text', id: 'responsavel_doc', label: 'Documento do responsável', span: 3 },
@@ -595,7 +598,8 @@ var SCHEMA = [
   { t: 'tuss', id: 'cirurgia', label: 'Cirurgia proposta', span: 8, ph: 'digite o nome do procedimento ou o código TUSS' },
   { t: 'chips', id: 'lateralidade', label: 'Lateralidade', options: ['Direita', 'Esquerda', 'Bilateral', 'Não se aplica'], outro: true, span: 4 },
   { t: 'procs', id: 'procedimentos_extra', label: 'Procedimentos adicionais (combinados na mesma cirurgia)', span: 12 },
-  { t: 'chips', id: 'incisao', label: 'Sítio da incisão', options: ['Periférica', 'Abdominal superior', 'Abdominal inferior / pélvica', 'Intratorácica', 'Cabeça e pescoço', 'Coluna', 'Intracraniana'], span: 12 },
+  { t: 'chips', id: 'incisao', label: 'Região anatômica', options: ['Periférica', 'Abdominal superior', 'Abdominal inferior / pélvica', 'Intratorácica', 'Cabeça e pescoço', 'Coluna', 'Intracraniana'], span: 12 },
+  { t: 'text', id: 'regiao_anat', label: 'Região anatômica: descrição livre', span: 12, ph: 'ex.: joelho direito. As opções acima alimentam o escore ARISCAT' },
   { t: 'cid', id: 'diagnostico', label: 'Diagnóstico / indicação (CID-10)', span: 6, ph: 'digite o código ou parte do nome' },
   { t: 'text', id: 'cirurgiao', label: 'Cirurgião / especialidade', span: 6 },
   { t: 'chips', id: 'hospital', label: 'Hospital', options: ['Hospital de Ilhéus', 'Clínica CEM Dores'], outro: true, span: 7 },
@@ -617,7 +621,7 @@ var SCHEMA = [
   { t: 'multi', id: 'plastica_lipo', label: 'Lipoaspiração: regiões', options: ['Face', 'Pálpebras', 'Nariz', 'Orelhas', 'Pescoço', 'Mamas', 'Abdome', 'Flancos / dorso', 'Braços', 'Coxas', 'Glúteos', 'Panturrilhas', 'Região íntima'], outro: true, span: 12 },
   { t: 'multi', id: 'plastica_enx', label: 'Lipoenxertia: regiões', options: ['Face', 'Pálpebras', 'Nariz', 'Orelhas', 'Pescoço', 'Mamas', 'Abdome', 'Flancos / dorso', 'Braços', 'Coxas', 'Glúteos', 'Panturrilhas', 'Região íntima'], outro: true, span: 12 },
   { t: 'text', id: 'plastica_det', label: 'Regiões em cirurgia plástica: detalhes / outras regiões', span: 12, ph: 'número de áreas, volume previsto de lipoaspiração, procedimentos combinados' },
-  { t: 'multi', id: 'cir_especial', label: 'Particularidades do procedimento', options: ['Videolaparoscopia (pneumoperitônio)', 'Fonte de luz', 'Cirurgia robótica', 'Eletrocautério unipolar', 'Eletrocautério bipolar', 'Laser ou eletrocautério em via aérea', 'Radioscopia (Arco em C)', 'Garrote pneumático', 'Cimento ósseo', 'TOF (monitorização neuromuscular)', 'BIS (neuromonitorização)', 'Mesa de tração – membro inferior', 'Mesa de tração – membro superior', 'Bota pneumática', 'Manta térmica'], outro: true, span: 12 }
+  { t: 'multi', id: 'cir_especial', label: 'Particularidades do procedimento', legado: ['Eletrocautério unipolar', 'Videolaparoscopia (pneumoperitônio)'], options: ['Bisturi elétrico monopolar', 'Torre de vídeo', 'Insuflador', 'Fonte de luz', 'Cirurgia robótica', 'Eletrocautério bipolar', 'Laser ou eletrocautério em via aérea', 'Radioscopia (Arco em C)', 'Garrote pneumático', 'Cimento ósseo', 'TOF (monitorização neuromuscular)', 'BIS (neuromonitorização)', 'Mesa de tração – membro inferior', 'Mesa de tração – membro superior', 'Bota pneumática', 'Manta térmica'], outro: true, span: 12 }
 ]},
 
 { id: 'hist', title: 'Histórico de procedimentos e anestesias', fields: [
@@ -725,13 +729,13 @@ var SCHEMA = [
 ]},
 
 { id: 'transf', title: 'Transfusões sanguíneas', fields: [
+  { t: 'chips', id: 'aceita_transf', label: 'Aceita transfusão?', options: ['Sim', 'Não (recusa)', 'Aceita parcialmente'], span: 7 },
+  { t: 'text', id: 'transf_religiao', label: 'Motivo da recusa / restrição', span: 5, ph: 'ex.: Testemunha de Jeová' },
+  { t: 'text', id: 'transf_aceita_det', label: 'Se parcial, o que aceita', span: 12, ph: 'albumina, fatores, recuperação intraoperatória (cell saver), hemodiluição' },
   { t: 'chips', id: 'transf_prev', label: 'Já recebeu transfusão?', options: ['Não', 'Sim', 'Não sabe'], span: 5 },
   { t: 'text', id: 'tipo_sang', label: 'Grupo sanguíneo / Fator Rh', span: 3 },
   { t: 'text', id: 'pai', label: 'Anticorpos irregulares (PAI)', span: 4 },
   { t: 'table', id: 'transf_tab', label: 'Transfusões anteriores', cols: [['Data', 2, 'data'], ['Hemocomponente', 3], ['Nº de bolsas', 2], ['Motivo', 3], ['Reação transfusional', 3]], rows: 2 },
-  { t: 'chips', id: 'aceita_transf', label: 'Aceita transfusão?', options: ['Sim', 'Não (recusa)', 'Aceita parcialmente'], span: 7 },
-  { t: 'text', id: 'transf_religiao', label: 'Motivo da recusa / restrição', span: 5, ph: 'ex.: Testemunha de Jeová' },
-  { t: 'text', id: 'transf_aceita_det', label: 'Se parcial, o que aceita', span: 12, ph: 'albumina, fatores, recuperação intraoperatória (cell saver), hemodiluição' },
   { t: 'text', id: 'sensibilizacao', label: 'Gestações / exposições prévias (aloimunização)', span: 6 },
   { t: 'chips', id: 'reserva', label: 'Reserva de hemocomponentes', options: ['Necessária (confirmar reserva)', 'Não necessária', 'Tipagem e triagem', 'Reserva com prova cruzada'], outro: true, span: 12 },
   { t: 'conds', id: 'reserva_qtd', title: 'Hemocomponentes solicitados', outro: true, outroPh: 'qual e quantidade', items: [
@@ -1403,13 +1407,14 @@ function renderField(f){
     case 'textarea':
       return wrap(f, [labelEl(f), h('textarea', { id: f.id, placeholder: f.ph || null })]);
     case 'chips': case 'multi':
-      var type = f.t === 'chips' ? 'radio' : 'checkbox';
+      /* f.legado: opções retiradas da lista. Só aparecem em prontuário antigo que já as tenha marcadas */
+      var type = f.t === 'chips' ? 'radio' : 'checkbox', leg = f.legado || [], temOutro = f.outro || leg.indexOf('Outro') > -1;
       var fs = h('fieldset', { 'class': 'f ' + f.t + ((f.span || 3) <= 3 ? ' sm' : ''), style: '--s:' + (f.span || 12), id: f.id },
         f.semAlt ? h('legend', { 'class': 'lbl-row' }, f.label, saBox(f)) : h('legend', null, f.label),
-        h('div', { 'class': 'chipset' }, f.options.concat(f.outro ? ['Outro'] : []).map(function(o){
-          return h('label', { 'class': 'chip' }, h('input', { type: type, name: f.id, value: o }), h('span', null, o));
+        h('div', { 'class': 'chipset' }, f.options.concat(f.outro ? ['Outro'] : [], leg).map(function(o){
+          return h('label', { 'class': 'chip' + (leg.indexOf(o) > -1 ? ' legado' : '') }, h('input', { type: type, name: f.id, value: o }), h('span', null, o));
         })),
-        f.outro ? h('input', { type: 'text', id: f.id + '_outro', 'class': 'outro-in', 'data-outro-for': f.id, placeholder: 'Qual? Descreva', 'aria-label': f.label + ': outro', autocomplete: 'off', hidden: true }) : null,
+        temOutro ? h('input', { type: 'text', id: f.id + '_outro', 'class': 'outro-in', 'data-outro-for': f.id, placeholder: 'Qual? Descreva', 'aria-label': f.label + ': outro', autocomplete: 'off', hidden: true }) : null,
         (f.textos || []).map(function(t){ return h('input', { type: 'text', id: t.id, 'class': 'outro-in', 'data-outro-for': f.id, 'data-outro-val': t.op, placeholder: t.ph || 'Descreva', 'aria-label': f.label + ': ' + t.op, autocomplete: 'off', hidden: true }); }));
       if (f.only) fs.setAttribute('data-only', f.only);
       return fs;
@@ -2441,8 +2446,8 @@ function impAlertas(){
    Campo sem abreviação aqui sai com o próprio rótulo, sem o que estiver entre parênteses. */
 var IMP_ABV = {
   at_meds: 'MUDOU MEDICAÇÃO', at_meds_txt: 'QUAIS MUDANÇAS', at_proc: 'NOVA CIR. / INTERNAÇÃO', at_proc_txt: 'QUAL / QUANDO', at_comorb: 'NOVA DOENÇA', at_comorb_txt: 'QUAL DOENÇA', at_clin: 'SITUAÇÃO CLÍNICA', at_clin_txt: 'DETALHES CLÍNICOS', at_outros: 'OUTRA MUDANÇA', at_outros_txt: 'O QUE MUDOU', at_importante: 'MUDANÇA IMPORTANTE', at_importante_txt: 'QUAL CONDIÇÃO',
-  genero: 'GÊNERO', cor: 'COR', estado_civil: 'EST. CIVIL', profissao: 'PROFISSÃO', escolaridade: 'ESCOLARIDADE', naturalidade: 'NATURAL.', religiao: 'RELIGIÃO', endereco: 'ENDEREÇO', cidade: 'CIDADE', telefone: 'TEL.', documento: 'CPF', doc_outro: 'OUTRO DOC.', convenio: 'CONVÊNIO', convenio_mat: 'CARTEIRINHA', contato_emerg: 'CONTATO EMERG.', responsavel: 'RESP. LEGAL', responsavel_parent: 'PARENTESCO', responsavel_doc: 'DOC. RESP.', comunicacao: 'COMUNICAÇÃO', informante: 'INFORMANTE', local_aval: 'LOCAL', nome_social: 'NOME SOCIAL',
-  lateralidade: 'LADO', procedimentos_extra: 'PROC. ADICIONAIS', incisao: 'INCISÃO', diagnostico: 'CID-10', cirurgiao: 'CIRURGIÃO', hospital: 'HOSPITAL', carater: 'CARÁTER', risco_cir: 'RISCO CIR. (ESC)', regime: 'REGIME', duracao: 'DURAÇÃO', uti_prev: 'UTI PÓS-OP.', posicao: 'POSIÇÃO', perda_sang: 'PERDA SANG. PREV.', plastica: 'PLÁSTICA', plastica_lipo: 'LIPOASPIRAÇÃO', plastica_enx: 'LIPOENXERTIA', plastica_det: 'PLÁSTICA: DETALHES', cir_especial: 'PARTICULARIDADES',
+  genero: 'GÊNERO', cor: 'COR', estado_civil: 'EST. CIVIL', profissao: 'PROFISSÃO', escolaridade: 'ESCOLARIDADE', naturalidade: 'NATURAL.', religiao: 'RELIGIÃO', endereco: 'ENDEREÇO', cidade: 'CIDADE', telefone: 'TEL.', documento: 'CPF', doc_outro: 'OUTRO DOC.', convenio: 'CONVÊNIO', convenio_mat: 'CARTEIRINHA', contato_emerg: 'CONTATO EMERG.', contato_emerg_tel: 'TEL. EMERG.', email: 'E-MAIL', responsavel: 'RESP. LEGAL', responsavel_parent: 'PARENTESCO', responsavel_doc: 'DOC. RESP.', comunicacao: 'COMUNICAÇÃO', informante: 'INFORMANTE', local_aval: 'LOCAL', nome_social: 'NOME SOCIAL',
+  lateralidade: 'LADO', procedimentos_extra: 'PROC. ADICIONAIS', incisao: 'REGIÃO', regiao_anat: 'REGIÃO (DESCR.)', diagnostico: 'CID-10', cirurgiao: 'CIRURGIÃO', hospital: 'HOSPITAL', carater: 'CARÁTER', risco_cir: 'RISCO CIR. (ESC)', regime: 'REGIME', duracao: 'DURAÇÃO', uti_prev: 'UTI PÓS-OP.', posicao: 'POSIÇÃO', perda_sang: 'PERDA SANG. PREV.', plastica: 'PLÁSTICA', plastica_lipo: 'LIPOASPIRAÇÃO', plastica_enx: 'LIPOENXERTIA', plastica_det: 'PLÁSTICA: DETALHES', cir_especial: 'PARTICULARIDADES',
   anest_previa: 'ANESTESIA PRÉVIA', cirurgias: 'PROCEDIMENTOS E ANESTESIAS ANTERIORES', compl_anest: 'COMPLIC. PRÉVIAS', fam_anest: 'ANTEC. FAMILIARES',
   tab: 'TABAGISMO', tab_cig: 'CIG./DIA', tab_anos: 'ANOS DE USO', macos_ano: 'MAÇOS-ANO', tab_parou: 'PAROU HÁ', tab_outros: 'OUTROS INALADOS', alcool: 'ÁLCOOL', alcool_tipo: 'BEBIDA / QTD.', alcool_doses: 'DOSES/SEM.', alcool_ultima: 'ÚLT. INGESTÃO', drogas: 'OUTRAS SUBSTÂNCIAS', cafeina: 'CAFÉ (XÍC./DIA)',
   alergia_status: 'ALERGIAS', alergia_tab: 'AGENTES E REAÇÕES', alerg_esp: 'ALERGIAS DE INTERESSE ANESTÉSICO', latex_risco: 'RISCO P/ LÁTEX',
@@ -3730,6 +3735,7 @@ function clearAll(){
     if (e.id === 'resumo') { e.value = ''; return; }
     if (e.type === 'checkbox' || e.type === 'radio') e.checked = false; else e.value = '';
     delete e.dataset.manual;
+    if (e.classList.contains('invalido')){ e.classList.remove('invalido'); e.title = ''; }
   });
   SCHEMA.forEach(function(sec){ sec.fields.forEach(function(f){
     if (f.t !== 'table') return;
@@ -3759,7 +3765,7 @@ function setVal(id, v){
 var TABLES = {};
 var EXAMPLE = {
   nome: 'Maria Aparecida Souza (EXEMPLO)', prontuario: '000000', documento: '000.000.000-00', cor: 'Parda', escolaridade: 'Superior', religiao: 'Católica', convenio: 'PLANSERV', telefone: '73999998888', cidade: 'Salvador / BA', dn: '1958-03-14', sexo: 'Feminino', estado_civil: 'Casado(a) / união estável', profissao: 'Professora aposentada', informante: 'Paciente', local_aval: 'Consultório / ambulatório', anestesiologista: 'Dr. Cassio Brito',
-  cirurgia: 'Colecistectomia videolaparoscópica', lateralidade: 'Não se aplica', diagnostico: 'Colelitíase sintomática (K80.2)', cirurgiao: 'Cirurgia geral', carater: 'Eletiva', risco_cir: 'Intermediário (1–5%)', regime: 'Internação', duracao: '2', posicao: ['Decúbito dorsal', 'Cefaloaclive (proclive)'], hospital: 'Hospital de Ilhéus', uti_prev: 'Não', perda_sang: 'Mínima', incisao: 'Abdominal superior', cir_especial: ['Videolaparoscopia (pneumoperitônio)'],
+  cirurgia: 'Colecistectomia videolaparoscópica', lateralidade: 'Não se aplica', diagnostico: 'Colelitíase sintomática (K80.2)', cirurgiao: 'Cirurgia geral', carater: 'Eletiva', risco_cir: 'Intermediário (1–5%)', regime: 'Internação', duracao: '2', posicao: ['Decúbito dorsal', 'Cefaloaclive (proclive)'], hospital: 'Hospital de Ilhéus', uti_prev: 'Não', perda_sang: 'Mínima', incisao: 'Abdominal superior', cir_especial: ['Torre de vídeo', 'Insuflador'],
   anest_previa: 'Sim', cirurgias: [['', '2009', 'Histerectomia abdominal', 'Raquianestesia', 'Hosp. Municipal', 'Náuseas e vômitos intensos no pós-operatório'], ['', '1986', 'Cesárea', 'Peridural', 'Maternidade', 'Nenhuma']],
   c_nvpo: true, c_nvpo_det: 'após histerectomia (2009)', fam_anest_nega: true,
   tab: 'Ex-fumante', tab_cig: '20', tab_anos: '15', tab_parou: '12 anos', alcool: 'Social / ocasional', atividades: [['Caminhada leve', '2', 'semana', '40']],
